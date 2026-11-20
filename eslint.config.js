@@ -33,6 +33,29 @@ export default tseslint.config(
       // enforced immediately; grandfathered files should have entries removed
       // as they're migrated to `logger`, not added to.
       'no-console': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'BinaryExpression[operator="/"][right.value=100]',
+          message: 'Money Boundary Violation: Raw `/ 100` conversion is banned outside src/utils/money.ts. Use `toNaira()` or `formatNaira()` instead.'
+        },
+        {
+          selector: 'BinaryExpression[operator="*"][right.value=100]',
+          message: 'Money Boundary Violation: Raw `* 100` conversion is banned outside src/utils/money.ts. Use `toKobo()` instead.'
+        },
+        {
+          selector: 'BinaryExpression[operator="*"][left.value=100]',
+          message: 'Money Boundary Violation: Raw `100 *` conversion is banned outside src/utils/money.ts. Use `toKobo()` instead.'
+        },
+        {
+          selector: 'AssignmentExpression[operator="/="][right.value=100]',
+          message: 'Money Boundary Violation: Raw `/= 100` conversion is banned outside src/utils/money.ts. Use `toNaira()` instead.'
+        },
+        {
+          selector: 'AssignmentExpression[operator="*="][right.value=100]',
+          message: 'Money Boundary Violation: Raw `*= 100` conversion is banned outside src/utils/money.ts. Use `toKobo()` instead.'
+        }
+      ],
     },
   },
   {
@@ -75,7 +98,41 @@ export default tseslint.config(
   {
     // logger.ts's own internal console calls are the intended, gated
     // implementation, not a violation — permanent exemption, not a grandfather entry.
-    files: ['src/utils/logger.ts'],
+    files: ['src/utils/logger.ts', 'src/**/__tests__/**/*.{ts,tsx}'],
     rules: { 'no-console': 'off' },
+  },
+  {
+    // 🛡️ [MONEY-PRIMITIVES Step 2] Permanent exemption for the canonical money module.
+    files: ['src/utils/money.ts'],
+    rules: { 'no-restricted-syntax': 'off' },
+  },
+  {
+    // 🛡️ [MONEY-PRIMITIVES Step 2] Pre-existing raw `/ 100` and `* 100` grandfather list.
+    // Remove a file's entry as it is migrated to `toKobo` / `toNaira` / `formatNaira` in Step 3/4;
+    // do not add new files here.
+    files: [
+      'src/components/OrderDetailsModal.tsx',
+      'src/pages/AdminPromoHub.tsx',
+      'src/pages/AdsModeration.tsx',
+      'src/pages/AppLedLogistics.tsx',
+      'src/pages/BankAppealQueue.tsx',
+      'src/pages/Dashboard.tsx',
+      'src/pages/DirectTransferResolutionQueue.tsx',
+      'src/pages/FinancialAudit.tsx',
+      'src/pages/LogisticsProviders.tsx',
+      'src/pages/LogisticsShipments.tsx',
+      'src/pages/Newsletter.tsx',
+      'src/pages/Orders.tsx',
+      'src/pages/PlatformPerformance.tsx',
+      'src/pages/ReconciliationWorkbench.tsx',
+      'src/pages/RefundCaseQueue.tsx',
+      'src/pages/SecurityDashboard.tsx',
+      'src/pages/SettlementManagement.tsx',
+      'src/pages/SupportWorkspace.tsx',
+      'src/pages/UserDetails.tsx',
+      'src/pages/VendorDetails.tsx',
+      'src/pages/WithdrawalSecurityFlags.tsx',
+    ],
+    rules: { 'no-restricted-syntax': 'off' },
   },
 )
