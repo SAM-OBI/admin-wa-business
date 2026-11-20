@@ -6,6 +6,7 @@ import { FaCheckCircle, FaGavel, FaImage, FaVideo, FaHandshake, FaClock } from '
 import Swal from 'sweetalert2';
 import { useAuthStore } from '../store/authStore';
 import { HardenedSearchInput } from '../components/search/HardenedSearchInput';
+import { formatKobo, toKobo } from '../utils/money';
 
 // Native relative time helper to replace date-fns
 function formatRelativeTime(date: Date): string {
@@ -106,12 +107,15 @@ export default function Disputes() {
   const handleResolve = async (id: string, type: 'refund' | 'release' | 'dismissed' | 'partial_refund', amount?: number) => {
       setResolving(true);
       try {
+          const resolutionPayload: any = {
+              type,
+              notes: 'Admin Final Decision'
+          };
+          if (amount !== undefined && !isNaN(amount)) {
+              resolutionPayload.amountKobo = toKobo(amount);
+          }
           const res = await api.patch(`/disputes/${id}/resolve`, {
-              resolution: {
-                  type,
-                  amount,
-                  notes: 'Admin Final Decision'
-              }
+              resolution: resolutionPayload
           });
           if (res.data.success) {
               Swal.fire('Resolved', `Dispute has been resolved (${type.replace('_', ' ')})`, 'success');
@@ -281,12 +285,17 @@ export default function Disputes() {
                         if (msg.messageType === 'PROPOSAL') {
                             const proposal = (activeDispute.proposals || []).find((p: any) => p.proposalId === msg.proposalId);
                             if (!proposal) return null;
+                            const proposalKobo = proposal.amountKobo !== undefined
+                                ? proposal.amountKobo
+                                : (proposal.unit === 'KOBO' 
+                                    ? proposal.amount 
+                                    : (proposal.unit === 'NAIRA' || proposal.type === 'PARTIAL_REFUND' ? toKobo(Number(proposal.amount) || 0) : proposal.amount));
                             return (
                                 <div key={i} className="p-4 rounded-xl border border-sv-primary/30 bg-sv-primary-soft/30 text-sv-text-primary">
                                     <p className="font-black text-[10px] uppercase tracking-widest flex items-center gap-2 mb-2 text-sv-primary">
                                         <FaHandshake /> Proposal — {proposal.type.replace('_', ' ')}
                                     </p>
-                                    <p className="text-sm font-bold text-sv-text-primary">₦{Number(proposal.amount).toLocaleString()}</p>
+                                    <p className="text-sm font-bold text-sv-text-primary">{formatKobo(proposalKobo)}</p>
                                     <div className="flex items-center gap-3 mt-2 text-[9px] font-black uppercase tracking-widest text-sv-primary/80">
                                         <span>Status: {proposal.status}</span>
                                         {proposal.status === 'PENDING' && (
