@@ -614,6 +614,137 @@ export const adminService = {
       headers: { 'x-security-challenge-token': challengeToken }
     });
     return response.data;
+  },
+
+  // Point 5 (P5-C): Vendor volume-anomaly review queue (matches P5-B contracts)
+  getVolumeAnomalies: async (params?: {
+    page?: number;
+    limit?: number;
+    status?: VolumeAnomalyStatus;
+    severity?: VolumeAnomalySeverity;
+    storeId?: string;
+  }): Promise<ApiResponse<VolumeAnomalyListResponse>> => {
+    const response = await api.get('/admin/security/volume-anomalies', { params });
+    return response.data;
+  },
+
+  getVolumeAnomalyDetail: async (id: string): Promise<ApiResponse<VolumeAnomalyDetailResponse>> => {
+    const response = await api.get(`/admin/security/volume-anomalies/${id}`);
+    return response.data;
+  },
+
+  updateVolumeAnomalyDisposition: async (
+    id: string,
+    payload: {
+      expectedCurrentStatus: VolumeAnomalyStatus;
+      status: VolumeAnomalyStatus;
+      reason: string;
+    }
+  ): Promise<ApiResponse<{ anomaly: StoreVolumeAnomalyDto }>> => {
+    const response = await api.patch(`/admin/security/volume-anomalies/${id}/disposition`, payload);
+    return response.data;
   }
 };
+
+export type VolumeAnomalySeverity = 'MEDIUM' | 'HIGH';
+export type VolumeAnomalyStatus =
+  | 'OPEN'
+  | 'UNDER_REVIEW'
+  | 'DISMISSED_FALSE_ALARM'
+  | 'ESCALATED';
+
+export type WorkerHealthState = 'MISSING' | 'ERROR' | 'STALE_RUN' | 'HEALTHY';
+
+export interface AnomalyFreshnessMetadata {
+  dataFreshnessAt: string | null;
+  dataAgeMs: number | null;
+  lastRunAt: string | null;
+  cronStatus: string;
+  workerHealth: WorkerHealthState;
+  workerLagMs: null;
+  isDataStale: boolean;
+  lookbackBufferMs: number;
+  lateArrivalPolicy: 'BOUNDED_LOOKBACK_15M_PLUS_DAILY_RECONCILIATION';
+}
+
+export interface AnomalyDispositionEntry {
+  action: 'OPENED' | 'UNDER_REVIEW' | 'DISMISSED_FALSE_ALARM' | 'ESCALATED' | 'LINKED_FRAUD_CASE';
+  actorId: string;
+  reason: string;
+  at: string;
+}
+
+export interface StoreVolumeAnomalyDto {
+  _id: string;
+  anomalyId: string;
+  storeId:
+    | string
+    | {
+        _id: string;
+        name: string;
+        slug?: string;
+        contact?: { phone?: string; whatsapp?: string };
+      }
+    | null;
+  policyVersion: string;
+  windowStartDayKey: string;
+  windowEndDayKey: string;
+  baselineStartDayKey: string;
+  baselineEndDayKey: string;
+  currency: 'NGN';
+  baselineMedianNetKobo: number;
+  currentGrossKobo: number;
+  currentRefundsKobo: number;
+  currentNetKobo: number;
+  spikeMultiplierBps: number;
+  severity: VolumeAnomalySeverity;
+  status: VolumeAnomalyStatus;
+  reasonCodes: string[];
+  corroboratingSignals: string[];
+  buyerConcentrationAvailable: boolean;
+  uniqueBuyerCount?: number;
+  topBuyerShareBps?: number;
+  buyerConcentrationUnavailableReason?: string;
+  contributingEntitlementRefs: string[];
+  confidence: number;
+  basedOn: {
+    activeBaselineDays: number;
+    baselineChunkCount: number;
+    baselineChunkNetKobos: number[];
+    currentSettledEventCount: number;
+    currentRefundEventCount: number;
+    unresolvedBuyerEventCount: number;
+    lateArrivalPolicy: 'BOUNDED_LOOKBACK_15M_PLUS_DAILY_RECONCILIATION';
+    lookbackBufferMs: number;
+  };
+  generatedAt: string;
+  dataFreshnessAt: string | null;
+  workerLagMs: number | null;
+  dispositionHistory: AnomalyDispositionEntry[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VendorVolumeDailyRollupDto {
+  dayKey: string;
+  currency: 'NGN';
+  grossSettledInflowKobo: number;
+  refundsAndReversalsKobo: number;
+  netVendorInflowKobo: number;
+  settledEventCount: number;
+  refundEventCount: number;
+  unresolvedBuyerEventCount: number;
+}
+
+export interface VolumeAnomalyListResponse {
+  anomalies: StoreVolumeAnomalyDto[];
+  pagination: { page: number; limit: number; total: number; pages: number };
+  freshness: AnomalyFreshnessMetadata;
+}
+
+export interface VolumeAnomalyDetailResponse {
+  anomaly: StoreVolumeAnomalyDto;
+  dailyRollups: VendorVolumeDailyRollupDto[];
+  freshness: AnomalyFreshnessMetadata;
+}
 
