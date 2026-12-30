@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { FiAlertTriangle, FiRefreshCw } from 'react-icons/fi';
 
@@ -23,7 +24,7 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error(`[ErrorBoundary] ${this.props.name || 'Component'} Error:`, error, errorInfo);
+    logger.error(`[ErrorBoundary] ${this.props.name || 'Component'} Error:`, error, errorInfo);
     // Here we would integrate Sentry/LogRocket
   }
 

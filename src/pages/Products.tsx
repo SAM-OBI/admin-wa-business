@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useEffect, useState, useCallback } from 'react';
 import { adminService, Product } from '../api/admin.service';
 import { FiPackage, FiEye, FiEyeOff } from 'react-icons/fi';
@@ -25,7 +26,7 @@ export default function Products() {
     setLoading(true);
     setError(null);
     try {
-      console.log('Fetching products with filters:', { search: searchTerm, status: filters.status, page, limit: pagination.limit });
+      logger.info('Fetching products with filters:', { search: searchTerm, status: filters.status, page, limit: pagination.limit });
       const data = await adminService.getProducts<any>({
         search: searchTerm,
         status: filters.status,
@@ -33,21 +34,21 @@ export default function Products() {
         limit: pagination.limit
       });
       
-      console.log('Products API response:', data);
+      logger.info('Products API response:', data);
 
       if (data.data?.products) {
-         console.log('Products found:', data.data.products.length);
+         logger.info('Products found:', data.data.products.length);
          setProducts(data.data.products);
          setPagination(data.data.pagination);
       } else if (Array.isArray(data.data)) {
-         console.log('Products array found directly:', data.data.length);
+         logger.info('Products array found directly:', data.data.length);
          setProducts(data.data);
       } else {
-         console.warn('Unexpected products data structure:', data);
+         logger.warn('Unexpected products data structure:', data);
          setProducts([]);
       }
     } catch (error: any) {
-      console.error('Failed to fetch products:', error);
+      logger.error('Failed to fetch products:', error);
       setError(error.response?.data?.message || 'We couldn\'t load products right now.');
     } finally {
       setLoading(false);
@@ -73,7 +74,7 @@ export default function Products() {
       // Refresh to respect current filters
       fetchProducts(pagination.page);
     } catch (error) {
-      console.error('Failed to update product status:', error);
+      logger.error('Failed to update product status:', error);
     }
   };
 

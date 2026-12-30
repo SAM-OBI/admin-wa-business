@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useState, useEffect, useCallback } from 'react';
 import { adminService } from '../api/admin.service';
 import { FiFilter, FiUser, FiCalendar, FiStar } from 'react-icons/fi';
@@ -34,7 +35,7 @@ export default function PlatformReviews() {
                 setCursor(response.data.pagination.nextCursor);
             }
         } catch (error: any) {
-            console.error('Failed to fetch platform reviews', error);
+            logger.error('Failed to fetch platform reviews', error);
             Swal.fire({
                 icon: 'error',
                 title: 'Could not load reviews',

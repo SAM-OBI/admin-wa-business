@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 /// <reference types="vite/client" />
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { getDeviceId, syncClock, getSynchronizedTime } from "../utils/security";
@@ -131,7 +132,7 @@ api.interceptors.request.use(async (config) => {
         config.headers['x-vanguard-signature'] = await VanguardSigningUtil.generateSignature(canonicalString);
         return config;
     } catch (err) {
-        console.error('[VANGUARD_SIGNING_CRASH]', err);
+        logger.error('[VANGUARD_SIGNING_CRASH]', err);
         return config;
     }
 }, (error) => Promise.reject(error));
@@ -192,7 +193,7 @@ api.interceptors.response.use(
     // Handle 401 Unauthorized with unified coordination authority
     if (status === 401 && !isOnLoginPage) {
       if (originalRequest._retryCount && originalRequest._retryCount > 0) {
-        console.error(`[Admin:Auth] Loop detected for ${originalRequest.url}.`);
+        logger.error(`[Admin:Auth] Loop detected for ${originalRequest.url}.`);
         return Promise.reject(error);
       }
 
@@ -201,7 +202,7 @@ api.interceptors.response.use(
         
         // 🛡️ [v105.8] Terminal Safety Guard
         if (refreshCoordinator.getState() === 'TERMINAL_FAILURE') {
-          console.warn(`[Admin:Auth] Session is TERMINAL. Skipping coordination.`);
+          logger.warn(`[Admin:Auth] Session is TERMINAL. Skipping coordination.`);
           if (!isOnLoginPage) {
               if (errorCode === 'SESSION_REVOKED' || errorCode === 'DEVICE_REVOKED' || errorCode === 'SESSION_EVICTED') {
                   sessionStorage.setItem('auth_redirect_reason', errorCode);
@@ -220,7 +221,7 @@ api.interceptors.response.use(
           return api(originalRequest);
         }
       } catch (refreshError) {
-        console.error('[Admin:Auth] Global refresh failed. Terminating session.');
+        logger.error('[Admin:Auth] Global refresh failed. Terminating session.');
         sessionStorage.removeItem('token');
         if (!isOnLoginPage) {
             if (errorCode === 'SESSION_REVOKED' || errorCode === 'DEVICE_REVOKED' || errorCode === 'SESSION_EVICTED') {

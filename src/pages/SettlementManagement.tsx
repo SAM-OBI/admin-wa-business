@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useState, useEffect, useCallback } from 'react';
 import api from '../api/axios';
 import { FiLock, FiCheckCircle, FiSlash, FiTrendingUp } from 'react-icons/fi';
@@ -87,7 +88,7 @@ export default function SettlementManagement() {
         setDashboard(res.data.data);
       }
     } catch (error) {
-      console.error('Failed to fetch dashboard:', error);
+      logger.error('Failed to fetch dashboard:', error);
       showError('Could not load the settlement dashboard. Figures shown may be stale or incomplete.');
     }
   }, []);
@@ -102,7 +103,7 @@ export default function SettlementManagement() {
         setVendors(res.data.data.vendors);
       }
     } catch (error) {
-      console.error('Failed to fetch vendors:', error);
+      logger.error('Failed to fetch vendors:', error);
       showError('Could not load vendor settlement balances.');
     }
   }, [filterStatus]);
@@ -118,7 +119,7 @@ export default function SettlementManagement() {
         setTransactions(res.data.data.transactions);
       }
     } catch (error) {
-      console.error('Failed to fetch transactions:', error);
+      logger.error('Failed to fetch transactions:', error);
       showError('Could not load settlement transactions. The list shown may be incomplete or stale.');
     } finally {
       setLoading(false);

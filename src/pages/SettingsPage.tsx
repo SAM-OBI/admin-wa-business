@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '../store/authStore';
 import api from '../api/axios';
@@ -16,7 +17,7 @@ const DeviceSessions = () => {
             const res = await api.get('/auth/sessions');
             setSessions(res.data.data || []);
         } catch (error) {
-            console.error('Failed to fetch sessions:', error);
+            logger.error('Failed to fetch sessions:', error);
         } finally {
             setLoading(false);
         }
@@ -31,7 +32,7 @@ const DeviceSessions = () => {
             await api.delete(`/auth/sessions/${sessionId}`);
             fetchSessions();
         } catch {
-            console.error('Failed to logout device');
+            logger.error('Failed to logout device');
         }
     };
 

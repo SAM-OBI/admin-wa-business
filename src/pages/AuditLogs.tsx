@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useEffect, useState, useCallback } from 'react';
 import api from '../api/axios';
 import { FiAlertOctagon, FiAlertTriangle, FiInfo } from 'react-icons/fi';
@@ -44,7 +45,7 @@ export default function AuditLogs() {
          setLogs([]);
       }
     } catch (error: any) {
-      console.error('Failed to fetch audit logs:', error);
+      logger.error('Failed to fetch audit logs:', error);
       setError(error?.response?.data?.message || 'We couldn\'t load audit logs right now.');
       setLogs([]);
     } finally {

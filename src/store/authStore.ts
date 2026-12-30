@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { create } from 'zustand';
 import api from '../api/axios';
 
@@ -53,7 +54,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ authError: null });
       await api.post('/auth/register', credentials); 
     } catch (error: any) {
-       console.error('Registration error:', error);
+       logger.error('Registration error:', error);
        if (error.response?.data?.code === 'USER_ALREADY_EXISTS') {
          set({ authError: {
            status: error.response.status,
@@ -112,7 +113,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ admin: data.user || data, isAuthenticated: true });
       return { success: true };
     } catch (error: any) {
-      console.error('Login error:', error);
+      logger.error('Login error:', error);
       if (error.response?.data?.code === 'IDENTITY_NOT_FOUND') {
         set({ authError: {
           status: error.response.status,
@@ -140,7 +141,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ admin: data || response.data.user, isAuthenticated: true });
       return response.data;
     } catch (error) {
-      console.error('Challenge verification error:', error);
+      logger.error('Challenge verification error:', error);
       throw error;
     }
   },
@@ -153,7 +154,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const response = await api.post('/auth/login/resend-otp', { userId, token: challengeId, method });
       return response.data;
     } catch (error) {
-      console.error('Resend challenge error:', error);
+      logger.error('Resend challenge error:', error);
       throw error;
     }
   },
@@ -172,7 +173,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ admin: data, isAuthenticated: true });
       return response.data;
     } catch (error) {
-      console.error('2FA verification error:', error);
+      logger.error('2FA verification error:', error);
       throw error;
     }
   },
@@ -184,7 +185,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       sessionStorage.removeItem('is_logged_in');
       set({ admin: null, isAuthenticated: false });
     } catch (error) {
-      console.error('Logout failed:', error);
+      logger.error('Logout failed:', error);
       // Still clear state even if logout API fails
       sessionStorage.removeItem('token');
       sessionStorage.removeItem('is_logged_in');
@@ -229,7 +230,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const hasAdminPrivilege = role === 'ADMIN' || role === 'SUPERADMIN' || roles.includes('ADMIN') || roles.includes('SUPERADMIN');
 
       if (!hasAdminPrivilege) {
-         console.warn('[AuthStore Admin] Access denied: User is not an admin', { role, roles });
+         logger.warn('[AuthStore Admin] Access denied: User is not an admin', { role, roles });
          await api.get('/auth/logout'); // Force backend logout
          set({ admin: null, isAuthenticated: false, isLoading: false });
          return;
@@ -241,7 +242,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (error.response?.status === 401) {
         set({ admin: null, isAuthenticated: false });
       }
-      console.error('[AuthStore Admin] Auth check failed:', error);
+      logger.error('[AuthStore Admin] Auth check failed:', error);
     } finally {
       set({ isLoading: false });
     }
@@ -252,7 +253,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const response = await api.post('/auth/forgotpassword', { email });
       return response.data; // May return challenge if account exists
     } catch (error) {
-      console.error('Forgot password error:', error);
+      logger.error('Forgot password error:', error);
       throw error;
     }
   },
@@ -261,7 +262,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       await api.put(`/auth/resetpassword/${token}`, { password });
     } catch (error) {
-       console.error('Reset password error:', error);
+       logger.error('Reset password error:', error);
        throw error;
     }
   }

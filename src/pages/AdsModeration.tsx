@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { adminService } from '../api/admin.service';
 import { FiXCircle, FiInfo, FiLayout, FiTrendingUp } from 'react-icons/fi';
@@ -49,7 +50,7 @@ export default function AdsModeration() {
         setCursor(resp.data.nextCursor);
       }
     } catch (error: any) {
-      console.error('Failed to fetch ads:', error);
+      logger.error('Failed to fetch ads:', error);
       alert(error.response?.data?.message || 'Could not load ad campaigns. Please try again.');
     } finally {
       setLoading(false);

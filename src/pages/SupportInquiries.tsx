@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useState, useEffect } from 'react';
 import { adminService } from '../api/admin.service';
 import { FiMail, FiCalendar, FiShield, FiExternalLink, FiSearch } from 'react-icons/fi';
@@ -26,7 +27,7 @@ export default function SupportInquiries() {
                 setTotalPages(response.data.pagination.pages);
             }
         } catch (error: any) {
-            console.error('Failed to fetch support inquiries', error);
+            logger.error('Failed to fetch support inquiries', error);
             setError(error.response?.data?.message || 'We couldn\'t load support inquiries right now.');
         } finally {
             setLoading(false);

@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useEffect, useState } from 'react';
 import { adminService } from '../api/admin.service';
 import { 
@@ -82,7 +83,7 @@ export default function SecurityDashboard() {
       
       setRetryCount(0);
     } catch (error) {
-      console.error('Failed to fetch security data:', error);
+      logger.error('Failed to fetch security data:', error);
       setRetryCount(prev => prev + 1);
     } finally {
       setLoading(false);
@@ -94,7 +95,7 @@ export default function SecurityDashboard() {
       const res = await adminService.getSecurityAuditTrail();
       if (res.data?.logs) setAuditLogs(res.data.logs);
     } catch (error) {
-      console.error('Audit trail fetch failed:', error);
+      logger.error('Audit trail fetch failed:', error);
       showError('Could not load the institutional audit trail. It may be incomplete or stale.');
     }
   };
@@ -110,7 +111,7 @@ export default function SecurityDashboard() {
         invites: invitesRes.data?.invites || []
       });
     } catch (error) {
-      console.error('Governance data fetch failed:', error);
+      logger.error('Governance data fetch failed:', error);
       showError('Could not load the governance ledger or admin invites. The list shown may be incomplete or stale.');
     }
   };

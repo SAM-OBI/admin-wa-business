@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useEffect, useState, useCallback } from 'react';
 import { adminService } from '../api/admin.service';
 import { FiTag, FiSearch } from 'react-icons/fi';
@@ -43,7 +44,7 @@ export default function Marketing() {
          setCodes([]);
       }
     } catch (error: any) {
-      console.error('Failed to fetch discount codes:', error);
+      logger.error('Failed to fetch discount codes:', error);
       setError(error.response?.data?.message || 'We couldn\'t load discount codes right now.');
     } finally {
       setLoading(false);

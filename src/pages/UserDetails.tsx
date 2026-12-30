@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { adminService, UserDetails as UserDetailsType } from '../api/admin.service';
@@ -22,7 +23,7 @@ export default function UserDetails() {
       const response = await adminService.getUserById(id!);
       setUser(response.data);
     } catch (error) {
-      console.error('Failed to fetch user details:', error);
+      logger.error('Failed to fetch user details:', error);
     } finally {
       setLoading(false);
     }
@@ -37,7 +38,7 @@ export default function UserDetails() {
       const response = await adminService.updateUserVerification(user._id, updateData);
       setUser(prev => prev ? { ...prev, verification: response.data.verification } : null);
     } catch (error: any) {
-      console.error('Failed to update verification:', error);
+      logger.error('Failed to update verification:', error);
       Swal.fire('Error', error.response?.data?.message || 'Failed to update verification', 'error');
     } finally {
       setActionPending(false);
@@ -53,7 +54,7 @@ export default function UserDetails() {
             const response = await adminService.updateUserVerification(user._id, { status: 'unverified' });
             setUser(prev => prev ? { ...prev, verification: response.data.verification } : null);
         } catch (error: any) {
-            console.error('Failed to unlock user:', error);
+            logger.error('Failed to unlock user:', error);
             Swal.fire('Error', error.response?.data?.message || 'Failed to unlock user', 'error');
         } finally {
             setActionPending(false);

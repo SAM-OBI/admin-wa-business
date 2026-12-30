@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useEffect, useState, useCallback } from 'react';
 import { adminService, Order, OrderAuditTrail, OrderListItem } from '../api/admin.service';
 import { FiShoppingBag } from 'react-icons/fi';
@@ -50,7 +51,7 @@ export default function Orders() {
           setOrders([]);
       }
     } catch (error: any) {
-      console.error('Failed to fetch orders:', error);
+      logger.error('Failed to fetch orders:', error);
       setError(error.response?.data?.message || 'We couldn\'t load orders right now.');
     } finally {
       setLoading(false);
@@ -78,7 +79,7 @@ export default function Orders() {
         setSelectedOrder(response.data.data);
       }
     } catch (error) {
-      console.error('Failed to fetch order details:', error);
+      logger.error('Failed to fetch order details:', error);
       return;
     }
 
@@ -87,7 +88,7 @@ export default function Orders() {
       const auditResponse = await adminService.getOrderAuditTrail(orderId);
       setAuditTrail(auditResponse.data || null);
     } catch (error) {
-      console.error('Failed to fetch order audit trail:', error);
+      logger.error('Failed to fetch order audit trail:', error);
     } finally {
       setAuditTrailLoading(false);
     }

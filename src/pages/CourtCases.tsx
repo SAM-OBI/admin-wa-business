@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useEffect, useState, useCallback } from 'react';
 import { adminService, CourtCase } from '../api/admin.service';
 import { FiFileText } from 'react-icons/fi';
@@ -35,7 +36,7 @@ export default function CourtCases() {
          setCases([]);
       }
     } catch (error: any) {
-      console.error('Failed to fetch court cases:', error);
+      logger.error('Failed to fetch court cases:', error);
       setError(error.response?.data?.message || 'We couldn\'t load court cases right now.');
     } finally {
       setLoading(false);

@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useState, useEffect } from 'react';
 import { 
   FiShield, FiUsers, FiActivity, FiLock, FiCheckCircle, FiClock, FiAlertTriangle, FiCpu, FiRefreshCw
@@ -46,7 +47,7 @@ export default function Governance() {
             const res = await adminService.getMultiSigRequests();
             if (res.data) setRequests(res.data);
         } catch (error) {
-            console.error('Multisig requests fetch failed:', error);
+            logger.error('Multisig requests fetch failed:', error);
         }
 
         try {
@@ -58,14 +59,14 @@ export default function Governance() {
             const pajRes = await adminService.getPAJLogs();
             if (pajRes.data?.logs) setPajLogs(pajRes.data.logs);
         } catch (error) {
-            console.error('PAJ logs fetch failed:', error);
+            logger.error('PAJ logs fetch failed:', error);
         }
 
         try {
             const anchorRes = await adminService.getGovernanceAnchors();
             if (anchorRes.data) setAnchors(anchorRes.data);
         } catch (error) {
-            console.error('Governance anchors fetch failed:', error);
+            logger.error('Governance anchors fetch failed:', error);
         }
 
         try {
@@ -76,7 +77,7 @@ export default function Governance() {
             const statusRes = await adminService.getGovernanceStatus();
             if (statusRes.data) setIsDegraded(statusRes.data.isDegraded);
         } catch (error) {
-            console.error('Governance status fetch failed:', error);
+            logger.error('Governance status fetch failed:', error);
         }
     };
 

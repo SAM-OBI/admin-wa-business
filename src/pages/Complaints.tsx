@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useEffect, useState, useCallback } from 'react';
 import { adminService, Complaint } from '../api/admin.service';
 import { FiAlertCircle, FiCheckCircle } from 'react-icons/fi';
@@ -47,7 +48,7 @@ export default function Complaints() {
          setComplaints([]);
       }
     } catch (error: any) {
-      console.error('Failed to fetch complaints:', error);
+      logger.error('Failed to fetch complaints:', error);
       setError(error.response?.data?.message || 'We couldn\'t load complaints right now.');
     } finally {
       setLoading(false);
@@ -85,7 +86,7 @@ export default function Complaints() {
         c._id === id ? { ...c, status: 'RESOLVED' } : c
       ));
     } catch (error: any) {
-      console.error('Failed to resolve complaint:', error);
+      logger.error('Failed to resolve complaint:', error);
       alert(error.response?.data?.message || 'Failed to resolve complaint.');
     } finally {
       setResolvingId(null);
@@ -100,7 +101,7 @@ export default function Complaints() {
         setSelectedComplaint(response.data.data);
       }
     } catch (error) {
-      console.error('Failed to fetch complaint details:', error);
+      logger.error('Failed to fetch complaint details:', error);
     }
   };
 

@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -63,7 +64,7 @@ export default function RiskManagement() {
       const response = await api.get('/admin/risk/high-risk-vendors');
       setVendors(response.data.data || []);
     } catch (error: any) {
-      console.error('Failed to fetch high risk vendors:', error);
+      logger.error('Failed to fetch high risk vendors:', error);
       setError(error.response?.data?.message || 'We couldn\'t load high-risk vendors right now.');
     } finally {
       setLoading(false);
@@ -103,7 +104,7 @@ export default function RiskManagement() {
       await api.patch(`/admin/risk/vendors/${id}/recalculate`);
       fetchHighRiskVendors();
     } catch (error: any) {
-      console.error('Failed to recalculate risk:', error);
+      logger.error('Failed to recalculate risk:', error);
       alert(error.response?.data?.message || 'Failed to recalculate risk score.');
     } finally {
       setRecalculatingId(null);

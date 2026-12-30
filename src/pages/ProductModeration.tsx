@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useState, useEffect, useCallback } from 'react';
 import api from '../api/axios';
 import { FiPackage, FiSlash, FiFlag, FiSearch, FiHome } from 'react-icons/fi';
@@ -73,7 +74,7 @@ export default function ProductModeration() {
         setPagination(res.data.data.pagination);
       }
     } catch (error: any) {
-      console.error('Failed to fetch products:', error);
+      logger.error('Failed to fetch products:', error);
       Swal.fire('Error', error.response?.data?.message || 'Failed to load products', 'error');
     } finally {
       setLoading(false);
@@ -87,7 +88,7 @@ export default function ProductModeration() {
         setStats(res.data.data);
       }
     } catch (error) {
-      console.error('Failed to fetch stats:', error);
+      logger.error('Failed to fetch stats:', error);
     }
   }, []);
 

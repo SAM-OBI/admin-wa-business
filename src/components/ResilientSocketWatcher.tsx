@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { socketClient } from '../api/socket';
 
@@ -26,7 +27,7 @@ export const ResilientSocketWatcher: React.FC<Props> = ({ onPulse, fallbackActio
             lastPulseRef.current = new Date();
             setStatus('DEGRADED'); // Using polling
         } catch (err) {
-            console.error('Fallback polling failed:', err);
+            logger.error('Fallback polling failed:', err);
             setStatus('OFFLINE');
         }
     }, [fallbackAction, onPulse]);
@@ -52,7 +53,7 @@ export const ResilientSocketWatcher: React.FC<Props> = ({ onPulse, fallbackActio
             const now = new Date();
             const last = lastPulseRef.current;
             if (!last || (now.getTime() - last.getTime() > intervalMs + 5000)) {
-                console.warn('Socket pulse stale. Triggering fallback polling...');
+                logger.warn('Socket pulse stale. Triggering fallback polling...');
                 runFallback();
             }
         }, intervalMs);

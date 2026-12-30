@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { adminService, ProductDetails as ProductDetailsType } from '../api/admin.service';
@@ -20,7 +21,7 @@ export default function ProductDetails() {
       const response = await adminService.getProductById(id!);
       setProduct(response.data);
     } catch (error: any) {
-      console.error('Failed to fetch product details:', error);
+      logger.error('Failed to fetch product details:', error);
       setError(error.response?.data?.message || 'We couldn\'t load this product right now.');
     } finally {
       setLoading(false);

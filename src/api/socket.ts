@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { io, Socket } from 'socket.io-client';
 
 class SocketClient {
@@ -24,8 +25,8 @@ class SocketClient {
             reconnectionAttempts: 5
         });
 
-        this.socket.on('connect', () => console.log('✅ Admin Socket Connected'));
-        this.socket.on('disconnect', () => console.warn('🔌 Admin Socket Disconnected'));
+        this.socket.on('connect', () => logger.info('✅ Admin Socket Connected'));
+        this.socket.on('disconnect', () => logger.warn('🔌 Admin Socket Disconnected'));
 
         return this.socket;
     }

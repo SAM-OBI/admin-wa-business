@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useState } from 'react';
 import { FiX, FiClock } from 'react-icons/fi';
 import api from '../api/axios';
@@ -59,7 +60,7 @@ export default function CourtCaseDetailsModal({ caseId, onClose, onUpdate }: Cou
       const response = await api.get(`/admin/court-cases/${caseId}/details`);
       setCourtCase(response.data.data);
     } catch (error) {
-      console.error('Failed to fetch case details:', error);
+      logger.error('Failed to fetch case details:', error);
       Swal.fire('Error', 'Failed to load case details', 'error');
     } finally {
       setLoading(false);

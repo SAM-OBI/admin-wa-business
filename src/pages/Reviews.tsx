@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useEffect, useState, useCallback } from 'react';
 import { adminService, Review } from '../api/admin.service';
 import { FiStar } from 'react-icons/fi';
@@ -38,7 +39,7 @@ export default function Reviews() {
          setReviews([]);
       }
     } catch (error: any) {
-      console.error('Failed to fetch reviews:', error);
+      logger.error('Failed to fetch reviews:', error);
       setError(error.response?.data?.message || 'We couldn\'t load reviews right now.');
     } finally {
       setLoading(false);

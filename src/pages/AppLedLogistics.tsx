@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useEffect, useState, useCallback } from 'react';
 import { FiTruck, FiSave } from 'react-icons/fi';
 import { adminService } from '../api/admin.service';
@@ -55,7 +56,7 @@ export default function AppLedLogistics() {
         status: o.status
       }])));
     } catch (error) {
-      console.error('Failed to fetch App-Led orders:', error);
+      logger.error('Failed to fetch App-Led orders:', error);
     } finally {
       setLoading(false);
     }
@@ -80,7 +81,7 @@ export default function AppLedLogistics() {
       await adminService.updateAppLedDelivery(orderId, draft, challengeToken);
       await fetchOrders();
     } catch (error) {
-      console.error('Failed to update App-Led delivery:', error);
+      logger.error('Failed to update App-Led delivery:', error);
     } finally {
       setSavingId(null);
       setSaveChallenge({ isOpen: false, orderId: null });

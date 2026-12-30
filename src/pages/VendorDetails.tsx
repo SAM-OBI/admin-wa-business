@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { adminService, VendorDetails as VendorDetailsType } from '../api/admin.service';
@@ -46,7 +47,7 @@ export default function VendorDetails() {
       const response = await adminService.getVendorById(id!);
       setVendor(response.data);
     } catch (error) {
-      console.error('Failed to fetch vendor details:', error);
+      logger.error('Failed to fetch vendor details:', error);
     } finally {
       setLoading(false);
     }
@@ -58,7 +59,7 @@ export default function VendorDetails() {
       const response = await adminService.getVendorTrustHistory(id!);
       setTrustHistory(response.data);
     } catch (error) {
-      console.error('Failed to fetch trust history:', error);
+      logger.error('Failed to fetch trust history:', error);
     } finally {
       setTrustLoading(false);
     }
@@ -71,7 +72,7 @@ export default function VendorDetails() {
       const response = await adminService.getVendorRevenueLedger(id!, { limit: 10 });
       setRevenueLedger(response.data?.invoices || []);
     } catch (error: any) {
-      console.error('Failed to fetch revenue ledger:', error);
+      logger.error('Failed to fetch revenue ledger:', error);
       setRevenueError(error.response?.data?.message || 'Could not load the revenue ledger.');
     } finally {
       setRevenueLoading(false);
@@ -160,7 +161,7 @@ export default function VendorDetails() {
       }
       fetchVendorDetails();
     } catch (error: any) {
-      console.error(`${challengeActionType} failed:`, error);
+      logger.error(`${challengeActionType} failed:`, error);
       alert(error.response?.data?.message || 'Action failed.');
     } finally {
       setActionPending(false);
@@ -184,7 +185,7 @@ export default function VendorDetails() {
       fetchVendorDetails();
     } catch (error: any) {
       alert(error.response?.data?.message || 'Failed to activate vendor');
-      console.error('Failed to activate vendor:', error);
+      logger.error('Failed to activate vendor:', error);
     } finally {
       setActionPending(false);
     }
@@ -202,7 +203,7 @@ export default function VendorDetails() {
       fetchVendorDetails();
     } catch (error: any) {
       alert(error.response?.data?.message || 'Failed to update verification');
-      console.error('Failed to update verification:', error);
+      logger.error('Failed to update verification:', error);
     }
   };
 

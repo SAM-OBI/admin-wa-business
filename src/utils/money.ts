@@ -59,7 +59,11 @@ export function toKobo(naira: Naira | number): Kobo {
   const rounded = Math.round(scaled);
   if (Math.abs(scaled - rounded) > 1e-4) {
     // eslint-disable-next-line no-console
-    console.warn(`[MONEY:PRECISION] toKobo: Naira amount ${naira} has >2 decimal places. Rounded to ${rounded} Kobo.`);
+    if (typeof import.meta !== 'undefined' && (import.meta as any).env?.DEV) {
+
+      console.warn(`[MONEY:PRECISION] toKobo: Naira amount ${naira} has >2 decimal places. Rounded to ${rounded} Kobo.`);
+
+    }
   }
   if (!Number.isSafeInteger(rounded)) {
     throw new RangeError(`toKobo: resulting Kobo value ${rounded} exceeds safe integer bounds`);

@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger';
 import { useState, useEffect } from 'react';
 import { adminService } from '../api/admin.service';
 import { FiFilter, FiUser, FiCalendar, FiMessageSquare } from 'react-icons/fi';
@@ -28,7 +29,7 @@ export default function PlatformFeedback() {
                 setTotalPages(response.data.pagination.pages);
             }
         } catch (error: any) {
-            console.error('Failed to fetch feedback details', error);
+            logger.error('Failed to fetch feedback details', error);
             Swal.fire({
                 icon: 'error',
                 title: 'Could not load feedback',
